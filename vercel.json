@@ -1,4 +1,4 @@
 {"rewrites":[
  {"source":"/api/noxxy","destination":"http://2.56.246.119:30151/stats"},
- {"source":"/api/hachi","destination":"http://IP2:PORT2/stats"}
+ {"source":"/api/hachi","destination":"http://222.253.68.116:8080/stats"}
 ]}
