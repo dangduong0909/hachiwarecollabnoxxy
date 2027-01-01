@@ -623,6 +623,21 @@ html.light .msg.user-msg b{color:#0284c7}
 #cmds button{font:inherit;font-size:.85rem;padding:8px 14px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
 @media(prefers-reduced-motion:reduce){.glass::after,.msg{animation:none}}
 </style>
+<style>
+body{background:#141318!important;animation:none!important}
+body::before,body::after,#particles{display:none!important}
+.glass{background:#1d1b22!important;border:1px solid #302d38!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+h1,h2,h1 span,h2 span{background:none!important;-webkit-text-fill-color:#f3efe8!important;color:#f3efe8!important;text-shadow:none!important}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px}
+.bs{border-top:3px solid #6cc6ee;padding-top:18px}.bs-hachi{border-color:#f29ac0}
+.bs header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bs h3{font-size:1.6rem}.bs p,.bs dt,.bs header span{color:#a7a1b0;font-size:.95rem}
+.bs dl{margin-top:14px}.bs dl div{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid #302d38}
+.bs dd{margin:0;font-size:1.8rem;font-variant-numeric:tabular-nums;color:#f3efe8}
+.bs-total{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:32px;font-size:1.8rem}
+.bs-total i{width:14px;height:14px;border-radius:50%;background:#77717f}.bs-total.on i{background:#57d98a}
+.bs header span.on{color:#57d98a}.bs header span.on::before{content:"● "}
+</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
@@ -725,24 +740,7 @@ html.light .msg.user-msg b{color:#0284c7}
     </section><section id="demo"><h2>Dùng thử lệnh</h2><div class="win"><div id="log" aria-live="polite"></div><div id="cmds"></div></div></section>
 
     <section class="container reveal">
-      <div class="stats-grid">
-        <div class="glass stat-card">
-          <div class="stat-value" id="servers">—</div>
-          <div class="stat-label">Total Servers</div>
-        </div>
-        <div class="glass stat-card">
-          <div class="stat-value" id="users">—</div>
-          <div class="stat-label">Total Members</div>
-        </div>
-        <div class="glass stat-card">
-          <div class="stat-value" id="commands">—</div>
-          <div class="stat-label">Total Commands</div>
-        </div>
-        <div class="glass stat-card">
-          <div class="stat-value" id="status">—</div>
-          <div class="stat-label">Bot Status</div>
-        </div>
-      </div>
+      <p class="bs-total"><i></i><strong id="status">Checking bots</strong></p><div class="split"><article class="bs bs-noxxy"><header><h3>Noxxy</h3><span id="noxxy-status">Checking</span></header><p>Moderation</p><dl><div><dt>Servers</dt><dd id="noxxy-servers">—</dd></div><div><dt>Members</dt><dd id="noxxy-users">—</dd></div><div><dt>Commands</dt><dd id="noxxy-commands">—</dd></div></dl></article><article class="bs bs-hachi"><header><h3>Hachiware</h3><span id="hachi-status">Checking</span></header><p>Community</p><dl><div><dt>Servers</dt><dd id="hachi-servers">—</dd></div><div><dt>Members</dt><dd id="hachi-users">—</dd></div><div><dt>Commands</dt><dd id="hachi-commands">—</dd></div></dl></article></div>
     </section>
 
     <section id="features" class="container reveal">
@@ -1305,18 +1303,19 @@ add(initWho, initText, false);
 })()</script>
 <script>
 async function loadStats(){
-  const r = await Promise.all(['/api/noxxy','/api/hachi'].map(u =>
-    fetch(u, {cache:'no-store'}).then(x => x.ok ? x.json() : null).catch(() => null)));
-  const ok = r.filter(Boolean);
-  for (const k of ['servers','users','commands'])
-    document.getElementById(k).textContent = ok.length
-      ? ok.reduce((s,b) => s + b[k], 0).toLocaleString() : '—';
-  document.getElementById('status').textContent = ok.length
-    ? ok.filter(b => b.online).length + '/' + ok.length + ' ONLINE' : '—';
-  ['st-noxxy','st-hachi'].forEach((id,i) => {
-    document.getElementById(id).textContent =
-      r[i] ? (r[i].online ? 'Online' : 'Đang khởi động') : 'Chưa có dữ liệu';
-  });
+  await Promise.all([['noxxy','/api/noxxy'],['hachi','/api/hachi']].map(async ([k,u]) => {
+    const b = await fetch(u, {cache:'no-store', signal: AbortSignal.timeout(5000)})
+      .then(x => x.ok ? x.json() : null).catch(() => null);
+    for (const f of ['servers','users','commands'])
+      document.getElementById(k+'-'+f).textContent = b ? b[f].toLocaleString() : '—';
+    const s = b ? (b.online ? 'Online' : 'Starting') : 'No data';
+    document.getElementById(k+'-status').textContent = s;
+    document.getElementById('st-'+k).textContent = s;
+    document.getElementById(k+'-status').classList.toggle('on', !!(b && b.online));
+    const n = document.querySelectorAll('.bs header span.on').length;
+    document.getElementById('status').textContent = n + '/2 bots online';
+    document.querySelector('.bs-total').classList.toggle('on', n > 0);
+  }));
 }
 loadStats(); setInterval(loadStats, 30000);
 </script>
