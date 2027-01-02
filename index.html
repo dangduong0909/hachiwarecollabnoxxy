@@ -638,6 +638,23 @@ h1,h2,h1 span,h2 span{background:none!important;-webkit-text-fill-color:#f3efe8!
 .bs-total i{width:14px;height:14px;border-radius:50%;background:#77717f}.bs-total.on i{background:#57d98a}
 .bs header span.on{color:#57d98a}.bs header span.on::before{content:"● "}
 </style>
+<style id="theme-fix">
+html{--bg:#141318;--card:#1d1b22;--line:#302d38;--ink:#f3efe8;--soft:#a7a1b0;--ok:#57d98a}
+html.light{--bg:#f7f3ec;--card:#fffdf9;--line:#e2dacd;--ink:#221d28;--soft:#6b6373;--ok:#137a43;--text:#221d28;--muted:#6b6373}
+html body{background:var(--bg)!important;color:var(--ink);transition:background .3s,color .3s}
+html #sky{display:none!important}
+html .glass{background:var(--card)!important;border-color:var(--line)!important}
+html :is(h1,h2,h1 span,h2 span){-webkit-text-fill-color:var(--ink)!important;color:var(--ink)!important}
+html :is(h3,.bs dd,.bs-total){color:var(--ink)}
+html :is(.bs p,.bs dt,.bs header span,.glass p){color:var(--soft)}
+html .bs header span.on{color:var(--ok)}
+html .bs dl div{border-color:var(--line)}
+html.light header{background:#f7f3ecee!important;border-color:var(--line)!important}
+html.light :is(nav a,.logo){color:var(--ink)!important}
+html.light :is(.btn-primary,.btn-pink){background:#221d28!important;color:#fffdf9!important;box-shadow:none!important}
+html.light nav ul{--bg:#f7f3ec}
+#ctl #tb{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:0 4px 14px #0003!important;font-size:1.3rem}
+</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
